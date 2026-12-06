@@ -124,12 +124,16 @@ regexp = #\"#'[^'\\\\]*(?:\\\\.[^'\\\\]*)*'\"
              :else form))
          combinators))))
 
-#?(:clj
-   (def abnf-parser (red/apply-standard-reductions
-                      :hiccup (cfg/ebnf (str abnf-grammar-common
-                                             abnf-grammar-clj-only))))
-   :cljs
-   (def abnf-parser (precompile-cljs-grammar)))
+;; Built on first use rather than at load: on the JVM side this parses the ABNF
+;; grammar's own EBNF through the GLL engine, which every process that loads
+;; instaparse paid at startup whether or not it ever read an ABNF grammar.
+(def abnf-parser
+  #?(:clj
+     (delay (red/apply-standard-reductions
+              :hiccup (cfg/ebnf (str abnf-grammar-common
+                                     abnf-grammar-clj-only))))
+     :cljs
+     (delay (precompile-cljs-grammar))))
 
 (defn get-char-combinator
   [& nums]
@@ -244,7 +248,7 @@ If you give it a series of rules, it will give you back a grammar map.
 Useful for combining with other combinators."
   [spec & {:as opts}]
   (binding [cfg/*case-insensitive-literals* (:string-ci opts :default)]
-    (let [tree (gll/parse abnf-parser :rules-or-parser spec false)]
+    (let [tree (gll/parse @abnf-parser :rules-or-parser spec false)]
       (cond
         (instance? instaparse.gll.Failure tree)
         (throw-runtime-exception
@@ -256,7 +260,7 @@ Useful for combining with other combinators."
         :else (rules->grammar-map (t/transform abnf-transformer tree))))))
 
 (defn build-parser [spec output-format]
-  (let [rule-tree (gll/parse abnf-parser :rulelist spec false)]
+  (let [rule-tree (gll/parse @abnf-parser :rulelist spec false)]
     (if (instance? instaparse.gll.Failure rule-tree)
       (throw-runtime-exception
         "Error parsing grammar specification:\n"
