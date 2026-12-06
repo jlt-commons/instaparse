@@ -1,5 +1,11 @@
 # Instaparse Change Log
 
+## 1.5.1
+
+### Performance
+
+* `instaparse.abnf` builds its grammar parser on first use instead of at load, so requiring `instaparse.core` no longer pays for ABNF support it may never use.
+
 ## 1.5.0
 
 ### Enhancements
