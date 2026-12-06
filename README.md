@@ -22,8 +22,8 @@ Instaparse requires Clojure v1.5.1 or later, or ClojureScript v1.7.28 or later.
 
 Add the following to your `deps.edn`:
 
-	{:deps {io.github.jlt-commons/instaparse {:git/tag "v1.5.0"
-	                                          :git/sha "4f6d41d888ade2886109bb2dffb9178f65caa90e"}}}
+	{:deps {io.github.jlt-commons/instaparse {:git/tag "v1.5.1"
+	                                          :git/sha "d01804ea68657fd947936ead6774fc0cc3b13f04"}}}
 
 Require instaparse in your namespace header:
 
